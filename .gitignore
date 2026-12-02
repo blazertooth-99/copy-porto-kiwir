@@ -2,9 +2,14 @@
 
 # dependencies
 /node_modules
+**/node_modules/
 /.pnp
 .pnp.js
 .yarn/install-state.gz
+
+# ai agent skills
+.opencode/skills/
+.gemini/skills/
 
 # testing
 /coverage
