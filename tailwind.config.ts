@@ -10,6 +10,12 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      // 3xl is FHD (1920) and 4xl is 2K (2560); the cards use them to gain a
+      // fourth column instead of stretching, so card width stays constant.
+      screens: {
+        "3xl": "1920px",
+        "4xl": "2560px",
+      },
       transformStyle: {
         "3d": "preserve-3d",
       },

@@ -3,6 +3,13 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { EXPERIENCE } from "../constant";
+import {
+  CARD_BASE,
+  CARD_HOVER,
+  HEADING_ACCENT,
+  SECTION,
+  SECTION_HEADING,
+} from "./section-theme";
 
 export default function ExperiencePage() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -194,16 +201,13 @@ export default function ExperiencePage() {
     <section
       id="EXPERIENCE"
       ref={containerRef}
-      className="w-full overflow-x-clip bg-custom-blue py-14 dark:bg-slate-800 sm:py-16 md:py-24"
+      className={SECTION}
     >
-      <h1
-        ref={headingRef}
-        className="mb-10 text-center text-3xl font-bold text-white md:mb-14 md:text-4xl lg:text-5xl"
-      >
-        My <span className="text-cyan-500 dark:text-teal-400">Experience</span>
+      <h1 ref={headingRef} className={SECTION_HEADING}>
+        My <span className={HEADING_ACCENT}>Experience</span>
       </h1>
 
-      <div className="relative mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+      <div className="relative mx-auto max-w-5xl 3xl:max-w-6xl">
         {EXPERIENCE.length === 0 ? (
           <p className="text-center text-base text-white/80">
             No experience entries to show yet.
@@ -247,7 +251,7 @@ export default function ExperiencePage() {
               <circle cx="12" cy="12" r="3" />
             </svg>
 
-            <ol className="relative space-y-10 sm:space-y-12 md:space-y-16">
+            <ol className="relative space-y-10 sm:space-y-12 md:space-y-16 3xl:space-y-20">
               {EXPERIENCE.map((exp, index) => (
                 <li
                   key={index}
@@ -262,9 +266,11 @@ export default function ExperiencePage() {
                     className="exp-connector absolute left-3 top-9 -ml-px h-0.5 w-5 origin-left bg-cyan-600/60 sm:left-5 sm:w-8 md:left-8 dark:bg-teal-400/60"
                   />
 
-                  <article className="relative bg-custom-slate p-5 shadow-[5px_5px_0_0_#0891b2] transition-[transform,box-shadow] duration-300 ease-out hover:-translate-x-1 hover:-translate-y-1 hover:shadow-[10px_10px_0_0_#0891b2] motion-reduce:transition-none motion-reduce:hover:translate-x-0 motion-reduce:hover:translate-y-0 dark:bg-gray-700 dark:shadow-[5px_5px_0_0_#2dd4bf] dark:hover:shadow-[10px_10px_0_0_#2dd4bf] sm:p-6 md:p-8">
+                  <article
+                    className={`${CARD_BASE} ${CARD_HOVER} p-5 sm:p-6 md:p-8 2xl:p-9`}
+                  >
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                      <span className="exp-year text-2xl font-black leading-none tracking-tight text-black sm:text-3xl md:text-4xl dark:text-white">
+                      <span className="exp-year text-2xl font-black leading-none tracking-tight text-black sm:text-3xl md:text-4xl 3xl:text-5xl dark:text-white">
                         {exp.year}
                       </span>
                       <span

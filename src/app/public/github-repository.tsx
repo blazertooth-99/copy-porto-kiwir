@@ -6,13 +6,22 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Github, Star } from "lucide-react";
 import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getLanguageColor } from "../utils/languageColors";
+import {
+  BUTTON_GHOST,
+  BUTTON_PRIMARY,
+  CARD_BASE,
+  GRID_REPOS,
+  HEADING_ACCENT,
+  SECTION,
+  SECTION_HEADING,
+} from "./section-theme";
 
 interface Repository {
   id: number;
@@ -23,19 +32,9 @@ interface Repository {
   language: string | null;
 }
 
+const GITHUB_USER = "blazertooth-99";
 const INITIAL_COUNT = 6;
 const STEP = 6;
-const MAX_COLUMNS = 4;
-
-const columnClass: Record<number, string> = {
-  1: "sm:grid-cols-1 lg:grid-cols-1",
-  2: "sm:grid-cols-2 lg:grid-cols-2",
-  3: "sm:grid-cols-2 lg:grid-cols-3",
-  4: "sm:grid-cols-2 lg:grid-cols-4",
-};
-
-const controlClass =
-  "inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-lg border-2 border-white/40 bg-transparent px-7 py-3 text-base font-semibold text-white transition-colors duration-300 hover:border-cyan-300 hover:bg-cyan-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-custom-blue dark:border-teal-400/60 dark:hover:border-teal-300 dark:hover:bg-teal-400 dark:hover:text-black dark:focus-visible:ring-offset-slate-800";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -53,9 +52,8 @@ export default function GithubRepository() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const controlsRef = useRef<HTMLDivElement>(null);
-  const githubIconRef = useRef<SVGSVGElement>(null);
   const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null);
+  const heightFromRef = useRef<number | null>(null);
   const hoverSuppressedRef = useRef(false);
 
   const releaseHoverSuppression = useCallback(() => {
@@ -73,7 +71,7 @@ export default function GithubRepository() {
     setError(null);
     try {
       const response = await fetch(
-        "https://api.github.com/users/blazertooth-99/repos?per_page=100"
+        `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100`
       );
       if (!response.ok) {
         if (response.status === 403) {
@@ -105,7 +103,6 @@ export default function GithubRepository() {
 
   useEffect(() => {
     if (loading || error || !gridRef.current) return;
-
     if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
@@ -143,16 +140,12 @@ export default function GithubRepository() {
     };
   }, [loading, error]);
 
-  const displayedRepos = repositories.slice(0, visibleCount);
-  const columns = Math.min(
-    MAX_COLUMNS,
-    Math.max(1, Math.ceil(displayedRepos.length / 3))
-  );
-  const allShown = repositories.length > 0 && visibleCount >= repositories.length;
+  const canShowMore = visibleCount < repositories.length;
+  const canShowLess = visibleCount > INITIAL_COUNT;
 
-  // Clear hover state and freeze hover detection so the grid reflow under a
-  // stationary cursor cannot trigger a bubble on a card the user never entered.
-  const captureGrid = () => {
+  // Clear any hover bubble and freeze hover detection while the grid reflows,
+  // so a stationary cursor cannot fire a bubble on a card it never entered.
+  const freezeHover = () => {
     hoverSuppressedRef.current = true;
     window.addEventListener("pointermove", releaseHoverSuppression, {
       once: true,
@@ -162,196 +155,236 @@ export default function GithubRepository() {
     const grid = gridRef.current;
     if (!grid) return;
 
-    gsap.set(grid.querySelectorAll("[data-bubble]"), { scale: 0 });
+    // Kill the tweens before resetting, otherwise a half-finished entrance
+    // would keep rendering the old values over this reset.
+    const bubbles = grid.querySelectorAll("[data-bubble], [data-ring]");
+    gsap.killTweensOf(bubbles);
+    gsap.set(bubbles, { scale: 0, autoAlpha: 0 });
     gsap.set(grid.querySelectorAll("[data-repo-card]"), { y: 0 });
+  };
+
+  const showMore = () => {
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    freezeHover();
+    heightFromRef.current = grid.offsetHeight;
 
     if (!prefersReducedMotion()) {
       flipStateRef.current = Flip.getState(
         grid.querySelectorAll("[data-repo-card]")
       );
     }
-  };
 
-  const showMore = () => {
-    captureGrid();
     setVisibleCount((count) => Math.min(count + STEP, repositories.length));
   };
 
   const showLess = () => {
-    captureGrid();
-    setVisibleCount(INITIAL_COUNT);
+    const grid = gridRef.current;
+    if (!grid) return;
+
+    const cards = Array.from(
+      grid.querySelectorAll<HTMLElement>("[data-repo-card]")
+    );
+    const keep = cards.slice(0, INITIAL_COUNT);
+    const leaving = cards.slice(INITIAL_COUNT);
+
+    freezeHover();
+    heightFromRef.current = grid.offsetHeight;
+
+    if (prefersReducedMotion() || leaving.length === 0) {
+      flipStateRef.current = null;
+      setVisibleCount(INITIAL_COUNT);
+      return;
+    }
+
+    // Fade the extra cards out where they sit first, then let the grid settle.
+    // Reflowing and fading at the same time is what made the old version snap.
+    gsap.to(leaving, {
+      autoAlpha: 0,
+      scale: 0.94,
+      y: 10,
+      transformOrigin: "50% 50%",
+      duration: 0.24,
+      ease: "power2.in",
+      stagger: 0.03,
+      onComplete: () => {
+        flipStateRef.current = Flip.getState(keep);
+        setVisibleCount(INITIAL_COUNT);
+      },
+    });
   };
 
   useIsomorphicLayoutEffect(() => {
     const state = flipStateRef.current;
+    const fromHeight = heightFromRef.current;
     flipStateRef.current = null;
+    heightFromRef.current = null;
 
     const grid = gridRef.current;
-    if (!state || !grid || prefersReducedMotion()) return;
+    if (!grid) return;
 
-    const cards = grid.querySelectorAll("[data-repo-card]");
-    gsap.set(cards, { willChange: "transform" });
+    const animate = !prefersReducedMotion();
+    const cards = grid.querySelectorAll<HTMLElement>("[data-repo-card]");
+    const willFlip = Boolean(state) && animate;
+    const toHeight = grid.offsetHeight;
 
-    // Lock the final height while Flip takes cards out of flow, so the section
-    // below never collapses upward mid-animation.
-    const lockedHeight = grid.offsetHeight;
-    grid.style.height = `${lockedHeight}px`;
+    let heightTween: ReturnType<typeof gsap.fromTo> | null = null;
 
-    // Refresh before the tween so later sections never recalculate mid-animation.
+    // Hold the grid at its new height while Flip lifts the cards out of flow,
+    // otherwise the section below would collapse for the length of the tween.
+    if (animate && fromHeight !== null) {
+      heightTween = gsap.fromTo(
+        grid,
+        { height: fromHeight },
+        {
+          height: toHeight,
+          duration: 0.55,
+          ease: "power3.inOut",
+          onComplete: () => {
+            if (!willFlip) gsap.set(grid, { clearProps: "height" });
+          },
+        }
+      );
+    }
+
+    if (!state || !animate) return;
+
+    // Refresh before the tween so later sections never recalculate mid-flight.
     ScrollTrigger.refresh();
+
+    gsap.set(cards, { willChange: "transform" });
 
     const tl = Flip.from(state, {
       duration: 0.55,
-      ease: "power2.inOut",
+      ease: "power3.inOut",
       absolute: true,
       force3D: true,
+      stagger: 0.02,
       onEnter: (elements) =>
         gsap.fromTo(
           elements,
-          { opacity: 0 },
+          { autoAlpha: 0, scale: 0.94, y: 16 },
           {
-            opacity: 1,
-            duration: 0.35,
-            stagger: 0.03,
-            ease: "power1.out",
+            autoAlpha: 1,
+            scale: 1,
+            y: 0,
+            duration: 0.5,
+            ease: "power3.out",
+            stagger: 0.05,
+            delay: 0.06,
+            clearProps: "transform,opacity,visibility",
           }
         ),
-      onLeave: (elements) =>
-        gsap.to(elements, {
-          opacity: 0,
-          duration: 0.25,
-          ease: "power1.in",
-        }),
       onComplete: () => {
-        grid.style.height = "";
+        gsap.set(grid, { clearProps: "height" });
         gsap.set(cards, { clearProps: "willChange" });
       },
     });
 
     return () => {
       tl.kill();
-      grid.style.height = "";
+      heightTween?.kill();
+      gsap.set(grid, { clearProps: "height" });
       gsap.set(cards, { clearProps: "willChange" });
     };
   }, [visibleCount]);
 
-  useEffect(() => {
-    if (!allShown || !controlsRef.current || prefersReducedMotion()) return;
-
-    gsap.from(controlsRef.current.querySelectorAll("[data-control]"), {
-      y: 10,
-      autoAlpha: 0,
-      duration: 0.35,
-      stagger: 0.08,
-      ease: "power2.out",
-      clearProps: "all",
-    });
-  }, [allShown]);
-
-  const handleCardEnter = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleCardEnter = (event: ReactPointerEvent<HTMLAnchorElement>) => {
+    // Touch and pen have no hover: the bubble would appear on tap and stay.
+    if (event.pointerType !== "mouse") return;
     if (hoverSuppressedRef.current || prefersReducedMotion()) return;
+
     const card = event.currentTarget;
     const bubble = card.querySelector<HTMLElement>("[data-bubble]");
-    const rule = card.querySelector<HTMLElement>("[data-rule]");
+    const ring = card.querySelector<HTMLElement>("[data-ring]");
     const rect = card.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
 
-    gsap.to(card, { y: -4, duration: 0.3, ease: "power2.out" });
+    // overwrite keeps a fast enter/leave honest: without it the longer
+    // entrance tween outlives the exit tween and restores the bubble.
+    gsap.to(card, { y: -4, duration: 0.35, ease: "power2.out", overwrite: "auto" });
 
     if (bubble) {
       gsap.set(bubble, {
-        x: event.clientX - rect.left,
-        y: event.clientY - rect.top,
+        x,
+        y,
         xPercent: -50,
         yPercent: -50,
         scale: 0,
+        autoAlpha: 0,
       });
-      gsap.to(bubble, { scale: 1, duration: 0.6, ease: "power2.out" });
+      gsap.to(bubble, {
+        scale: 1,
+        autoAlpha: 1,
+        duration: 0.6,
+        ease: "power3.out",
+        overwrite: "auto",
+      });
     }
 
-    if (rule) {
-      gsap.to(rule, { scaleX: 1, duration: 0.35, ease: "power2.out" });
+    // A slower ring behind the wash gives the entry a soft edge instead of the
+    // hard pop a single scaling circle has.
+    if (ring) {
+      gsap.set(ring, {
+        x,
+        y,
+        xPercent: -50,
+        yPercent: -50,
+        scale: 0.25,
+        autoAlpha: 0,
+      });
+      gsap.to(ring, {
+        scale: 1,
+        autoAlpha: 1,
+        duration: 0.75,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
     }
   };
 
-  const handleCardLeave = (event: MouseEvent<HTMLAnchorElement>) => {
+  const handleCardLeave = (event: ReactPointerEvent<HTMLAnchorElement>) => {
     if (prefersReducedMotion()) return;
+
     const card = event.currentTarget;
     const bubble = card.querySelector<HTMLElement>("[data-bubble]");
-    const rule = card.querySelector<HTMLElement>("[data-rule]");
+    const ring = card.querySelector<HTMLElement>("[data-ring]");
 
-    gsap.to(card, { y: 0, duration: 0.3, ease: "power2.out" });
+    gsap.to(card, { y: 0, duration: 0.3, ease: "power2.out", overwrite: "auto" });
     if (bubble) {
-      gsap.to(bubble, { scale: 0, duration: 0.4, ease: "power2.in" });
+      gsap.to(bubble, {
+        scale: 0.6,
+        autoAlpha: 0,
+        duration: 0.3,
+        ease: "power2.in",
+        overwrite: "auto",
+      });
     }
-    if (rule) {
-      gsap.to(rule, { scaleX: 0, duration: 0.3, ease: "power2.in" });
+    if (ring) {
+      gsap.to(ring, {
+        scale: 1.12,
+        autoAlpha: 0,
+        duration: 0.35,
+        ease: "power2.in",
+        overwrite: "auto",
+      });
     }
-  };
-
-  const handleControlEnter = (event: MouseEvent<HTMLElement>) => {
-    if (prefersReducedMotion()) return;
-    gsap.to(event.currentTarget, {
-      y: -2,
-      scale: 1.04,
-      duration: 0.25,
-      ease: "power2.out",
-    });
-  };
-
-  const handleControlLeave = (event: MouseEvent<HTMLElement>) => {
-    if (prefersReducedMotion()) return;
-    gsap.to(event.currentTarget, {
-      y: 0,
-      scale: 1,
-      duration: 0.3,
-      ease: "power2.out",
-    });
-  };
-
-  const handleGithubEnter = () => {
-    if (prefersReducedMotion()) return;
-    gsap.to(githubIconRef.current, {
-      scale: 1.2,
-      rotate: -8,
-      duration: 0.3,
-      ease: "back.out(2)",
-    });
-  };
-
-  const handleGithubLeave = () => {
-    if (prefersReducedMotion()) return;
-    gsap.to(githubIconRef.current, {
-      scale: 1,
-      rotate: 0,
-      duration: 0.3,
-      ease: "power2.out",
-    });
   };
 
   return (
-    <div
-      ref={sectionRef}
-      className="w-full overflow-x-clip bg-custom-blue px-4 py-16 dark:bg-slate-800 sm:px-6 md:py-24 lg:px-8"
-    >
-      <h1
-        ref={headingRef}
-        className="mb-10 text-center text-3xl font-bold text-white md:mb-14 md:text-4xl lg:text-5xl"
-      >
-        My{" "}
-        <span className="text-cyan-500 dark:text-teal-400">
-          GitHub Repository
-        </span>
+    <div ref={sectionRef} className={SECTION}>
+      <h1 ref={headingRef} className={SECTION_HEADING}>
+        My <span className={HEADING_ACCENT}>GitHub Repository</span>
       </h1>
 
       {loading ? (
-        <div
-          aria-busy="true"
-          className="mx-auto grid max-w-6xl grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5"
-        >
+        <div aria-busy="true" className={GRID_REPOS}>
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="h-56 animate-pulse rounded-xl border border-white/10 bg-white/10"
+              className="h-56 animate-pulse bg-custom-slate/70 dark:bg-gray-700/70"
             />
           ))}
           <span className="sr-only">Loading repositories</span>
@@ -364,66 +397,64 @@ export default function GithubRepository() {
           <button
             type="button"
             onClick={fetchRepositories}
-            className={controlClass}
-            onMouseEnter={handleControlEnter}
-            onMouseLeave={handleControlLeave}
+            className={BUTTON_PRIMARY}
           >
             Retry
           </button>
         </div>
       ) : repositories.length === 0 ? (
-        <p className="text-center text-base text-white/80">
-          No public repositories to show yet.
+        <p className="mx-auto max-w-md text-center text-base text-white/90">
+          This account has no public repositories yet.
         </p>
       ) : (
         <>
-          <div className="mx-auto max-w-6xl overflow-hidden p-1">
-            <div
-              ref={gridRef}
-              className={`grid grid-cols-1 gap-4 sm:gap-5 ${columnClass[columns]}`}
-            >
-              {displayedRepos.map((repo) => (
+          <div ref={gridRef} className={GRID_REPOS}>
+            {repositories.slice(0, visibleCount).map((repo) => (
               <a
                 key={repo.id}
                 data-repo-card
                 href={repo.html_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Open ${repo.name} on GitHub`}
-                onMouseEnter={handleCardEnter}
-                onMouseLeave={handleCardLeave}
-                className="relative flex h-full flex-col overflow-hidden rounded-xl border border-cyan-800/40 bg-custom-slate p-5 transition-colors duration-300 hover:border-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus-visible:ring-offset-2 focus-visible:ring-offset-custom-blue dark:border-teal-400/40 dark:bg-gray-700 dark:hover:border-teal-400 dark:focus-visible:ring-offset-slate-800"
+                aria-label={`${repo.name} on GitHub (opens in a new tab)`}
+                onPointerEnter={handleCardEnter}
+                onPointerLeave={handleCardLeave}
+                className={`${CARD_BASE} group flex h-full flex-col overflow-hidden p-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 focus-visible:ring-offset-2 focus-visible:ring-offset-custom-blue dark:focus-visible:ring-offset-slate-800 sm:p-6`}
               >
                 <span
                   aria-hidden="true"
                   data-bubble
-                  className="pointer-events-none absolute left-0 top-0 h-[40rem] w-[40rem] scale-0 rounded-full bg-cyan-600/10 dark:bg-teal-400/10"
+                  className="pointer-events-none absolute left-0 top-0 h-[40rem] w-[40rem] scale-0 rounded-full bg-cyan-600/15 dark:bg-teal-400/15"
+                />
+                <span
+                  aria-hidden="true"
+                  data-ring
+                  className="pointer-events-none absolute left-0 top-0 h-40 w-40 scale-0 rounded-full border-2 border-cyan-600/40 dark:border-teal-400/40"
                 />
 
                 <div className="relative z-10 flex h-full flex-col">
-                  <div className="flex items-start justify-between gap-3">
-                    <h2 className="text-lg font-semibold text-black dark:text-teal-400 md:text-xl">
+                  <div className="flex min-h-[3.25rem] items-start justify-between gap-3">
+                    <h2 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900 dark:text-white sm:text-xl">
                       {repo.name}
                     </h2>
                     <Github
                       aria-hidden="true"
-                      className="h-5 w-5 shrink-0 text-cyan-800 dark:text-teal-400"
+                      className="mt-0.5 h-5 w-5 shrink-0 text-cyan-700 dark:text-teal-400"
                     />
                   </div>
 
                   <div
                     aria-hidden="true"
-                    data-rule
-                    className="mt-3 h-0.5 w-full origin-left scale-x-0 bg-cyan-600 dark:bg-teal-400"
+                    className="mt-3 h-[3px] w-full origin-left scale-x-[0.18] bg-cyan-700 transition-transform duration-500 ease-out group-hover:scale-x-100 motion-reduce:transition-none dark:bg-teal-400"
                   />
 
-                  <p className="mt-3 line-clamp-3 text-sm text-gray-950 dark:text-gray-200 md:text-base">
+                  <p className="mt-3 line-clamp-3 min-h-[4.5rem] text-sm leading-relaxed text-slate-700 dark:text-slate-300 sm:min-h-[5rem] sm:text-base">
                     {repo.description || "No description available."}
                   </p>
 
-                  <div className="mt-auto flex items-center justify-between gap-3 pt-6 text-sm">
+                  <div className="mt-auto flex items-center justify-between gap-3 pt-5 text-sm">
                     {repo.language ? (
-                      <span className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
+                      <span className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
                         <span
                           className="h-3 w-3 rounded-full"
                           style={{
@@ -434,82 +465,50 @@ export default function GithubRepository() {
                         {repo.language}
                       </span>
                     ) : (
-                      <span className="text-gray-700 dark:text-gray-300">
+                      <span className="text-slate-700 dark:text-slate-300">
                         No language
                       </span>
                     )}
 
-                    <span
-                      className="flex items-center gap-1 text-gray-700 dark:text-gray-300"
-                      aria-label={`${repo.stargazers_count} stars`}
-                    >
+                    <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300">
                       <Star
                         aria-hidden="true"
-                        className="h-4 w-4 text-cyan-800 dark:text-teal-400"
+                        className="h-4 w-4 text-cyan-700 dark:text-teal-400"
                       />
                       {repo.stargazers_count}
+                      <span className="sr-only"> stars</span>
                     </span>
                   </div>
                 </div>
               </a>
             ))}
-            </div>
           </div>
 
-          <div
-            ref={controlsRef}
-            className="mt-10 flex flex-wrap items-center justify-center gap-4"
-          >
-            {!allShown && (
-              <button
-                type="button"
-                data-control
-                onClick={showMore}
-                onMouseEnter={handleControlEnter}
-                onMouseLeave={handleControlLeave}
-                className={controlClass}
-              >
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+            {canShowMore && (
+              <button type="button" onClick={showMore} className={BUTTON_PRIMARY}>
                 Show More
               </button>
             )}
 
-            {allShown && (
-              <a
-                data-control
-                href="https://github.com/blazertooth-99"
-                target="_blank"
-                rel="noopener noreferrer"
-                onMouseEnter={(event) => {
-                  handleControlEnter(event);
-                  handleGithubEnter();
-                }}
-                onMouseLeave={(event) => {
-                  handleControlLeave(event);
-                  handleGithubLeave();
-                }}
-                className={controlClass}
-              >
-                <Github
-                  ref={githubIconRef}
-                  aria-hidden="true"
-                  className="h-5 w-5"
-                />
-                Visit my GitHub
-              </a>
-            )}
-
-            {allShown && visibleCount > INITIAL_COUNT && (
-              <button
-                type="button"
-                data-control
-                onClick={showLess}
-                onMouseEnter={handleControlEnter}
-                onMouseLeave={handleControlLeave}
-                className={controlClass}
-              >
+            {canShowLess && (
+              <button type="button" onClick={showLess} className={BUTTON_GHOST}>
                 Show Less
               </button>
             )}
+
+            <a
+              href={`https://github.com/${GITHUB_USER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`${BUTTON_GHOST} group`}
+            >
+              <Github
+                aria-hidden="true"
+                className="h-5 w-5 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110 motion-reduce:transition-none"
+              />
+              Visit my GitHub
+            </a>
           </div>
         </>
       )}
