@@ -1,91 +1,67 @@
-'use client'
+"use client";
 
-import React, { useEffect, useRef, useState } from 'react'
-import Script from 'next/script'
+import { useEffect, useRef, useState } from "react";
+import { PRELOADER_DOM_ID, PRELOADER_EXIT_EVENT } from "@/app/loading";
+
 export default function WavingHand() {
-  const handRef = useRef<HTMLDivElement>(null)
-  const animationRef = useRef<gsap.core.Tween | null>(null)
-  const [isInViewport, setIsInViewport] = useState(false)
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const [isInView, setIsInView] = useState(false);
+  const [isReady, setIsReady] = useState(false);
+  const [isPaused, setIsPaused] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      import('gsap').then((gsapModule) => {
-        import('gsap/CustomEase').then((CustomEaseModule) => {
-          const gsap = gsapModule.default
-          const CustomEase = CustomEaseModule.default
-          gsap.registerPlugin(CustomEase)
-          setupIntersectionObserver(gsap, CustomEase)
-        })
-      })
+    if (!document.getElementById(PRELOADER_DOM_ID)) {
+      setIsReady(true);
+      return;
     }
 
+    const handleReady = () => setIsReady(true);
+    window.addEventListener(PRELOADER_EXIT_EVENT, handleReady, { once: true });
+    const fallbackId = window.setTimeout(handleReady, 6500);
+
     return () => {
-      if (animationRef.current) {
-        animationRef.current.kill()
-      }
-    }
-  }, [])
+      window.removeEventListener(PRELOADER_EXIT_EVENT, handleReady);
+      window.clearTimeout(fallbackId);
+    };
+  }, []);
 
   useEffect(() => {
-    if (isInViewport) {
-      animateHand()
-    } else if (animationRef.current) {
-      animationRef.current.kill()
-    }
-  }, [isInViewport])
+    const el = buttonRef.current;
+    if (!el) return;
 
-  const setupIntersectionObserver = (gsap: any, CustomEase: any) => {
-    const options = {
-      root: null,
-      rootMargin: '0px',
-      threshold: 0.5,
-    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsInView(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.2 }
+    );
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        setIsInViewport(entry.isIntersecting)
-      })
-    }, options)
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
-    if (handRef.current) {
-      observer.observe(handRef.current)
-    }
-
-    return () => {
-      if (handRef.current) {
-        observer.unobserve(handRef.current)
-      }
-    }
-  }
-
-  const animateHand = () => {
-    if (handRef.current && window.gsap) {
-      // Stop the previous animation if it's running
-      if (animationRef.current) {
-        animationRef.current.kill()
-      }
-
-      // Custom ease for more natural waving motion
-      const customEase = window.gsap.parseEase("M0,0 C0.14,0 0.27,0.02 0.389,0.075 0.56,0.15 0.68,0.346 0.748,0.5 0.818,0.657 0.86,0.818 0.93,0.94 0.967,1 1,1 1,1")
-
-      // Create the waving animation
-      animationRef.current = window.gsap.to(handRef.current, {
-        rotation: 20,
-        duration: 0.5,
-        repeat: -1, // Infinite repeat
-        yoyo: true,
-        ease: customEase,
-        transformOrigin: "bottom right"
-      })
-    }
-  }
+  const isActive = isReady && isInView && !isPaused;
 
   return (
-    <div className="flex flex-col items-center justify-center">
-      <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/gsap.min.js" strategy="beforeInteractive" />
-      <Script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.5/CustomEase.min.js" strategy="beforeInteractive" />
-
-      <div ref={handRef} className="text-xl md:text-3xl lg:text-6xl top-0">👋</div>
-    </div>
-  )
+    <button
+      ref={buttonRef}
+      type="button"
+      onClick={() => setIsPaused((prev) => !prev)}
+      aria-pressed={isPaused}
+      aria-label={
+        isPaused
+          ? "Jalankan kembali animasi lambaian tangan"
+          : "Jeda animasi lambaian tangan"
+      }
+      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 dark:focus-visible:ring-teal-300"
+    >
+      <span
+        aria-hidden="true"
+        data-active={isActive ? "true" : "false"}
+        className="hand-wave-glyph inline-block select-none text-2xl sm:text-3xl md:text-4xl lg:text-5xl"
+      >
+        👋
+      </span>
+    </button>
+  );
 }

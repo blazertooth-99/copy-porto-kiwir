@@ -155,6 +155,8 @@ export interface TechIcon {
   id: number;
   Icon: IconType;
   label: string;
+  category: string;
+  description: string;
   color: string;
   duration: number;
 }
@@ -164,85 +166,121 @@ export const techIcons: TechIcon[] = [
     id: 1,
     Icon: FaLinux,
     label: "Linux",
+    category: "System & Environment",
+    description:
+      "Server setup and Red Hat Linux administration for deployment environments.",
     color: "text-cyan-700 dark:text-cyan-300",
-    duration: 2.5,
+    duration: 2.6,
   },
   {
     id: 2,
     Icon: FaReact,
     label: "React Js",
-    color: "text-cyan-500 dark:text-cyan-400",
-    duration: 2.5,
+    category: "Frontend Library",
+    description:
+      "Component-based user interfaces and stateful client views.",
+    color: "text-cyan-600 dark:text-cyan-300",
+    duration: 2.9,
   },
   {
     id: 3,
     Icon: SiJavascript,
     label: "JavaScript",
-    color: "text-yellow-600 dark:text-yellow-400",
-    duration: 3,
+    category: "Core Language",
+    description:
+      "Client-side logic, DOM events, and asynchronous API integration.",
+    color: "text-amber-600 dark:text-yellow-300",
+    duration: 3.2,
   },
   {
     id: 4,
     Icon: SiVite,
     label: "Vite",
+    category: "Build Tool",
+    description:
+      "Fast ES module dev server and production asset bundling.",
     color: "text-cyan-800 dark:text-cyan-200",
-    duration: 4,
+    duration: 3.6,
   },
   {
     id: 5,
     Icon: SiTailwindcss,
     label: "Tailwind Css",
-    color: "text-cyan-400 dark:text-cyan-300",
-    duration: 2.5,
+    category: "Styling",
+    description:
+      "Utility-first styling for responsive grids and light or dark themes.",
+    color: "text-cyan-700 dark:text-cyan-300",
+    duration: 2.7,
   },
   {
     id: 6,
     Icon: DiPhp,
     label: "PHP",
-    color: "text-cyan-600 dark:text-cyan-400",
-    duration: 2.5,
+    category: "Backend",
+    description:
+      "Server-side web applications built with CodeIgniter and Zend Framework.",
+    color: "text-cyan-700 dark:text-cyan-300",
+    duration: 3.1,
   },
   {
     id: 7,
     Icon: FaCss3Alt,
     label: "CSS 3",
+    category: "Styling",
+    description:
+      "Responsive page layouts, keyframe motion, and custom surface rules.",
     color: "text-blue-600 dark:text-blue-400",
-    duration: 2.5,
+    duration: 2.8,
   },
   {
     id: 8,
     Icon: SiNextdotjs,
     label: "Next Js",
-    color: "text-slate-800 dark:text-slate-200",
-    duration: 3,
+    category: "Fullstack Framework",
+    description:
+      "Server-rendered React routes, static generation, and image optimization.",
+    color: "text-slate-800 dark:text-slate-100",
+    duration: 3.3,
   },
   {
     id: 9,
     Icon: BiLogoPostgresql,
     label: "PostgreSQL",
+    category: "Database",
+    description:
+      "Relational schema design, indexing, and structured SQL queries.",
     color: "text-sky-700 dark:text-sky-300",
-    duration: 4,
+    duration: 3.8,
   },
   {
     id: 10,
     Icon: SiSelenium,
     label: "Selenium",
+    category: "Quality Assurance",
+    description:
+      "Automated browser regression and functional UI validation.",
     color: "text-sky-700 dark:text-sky-300",
-    duration: 4,
+    duration: 3.5,
   },
   {
     id: 11,
     Icon: FaFigma,
     label: "Figma",
-    color: "text-pink-500 dark:text-pink-300",
-    duration: 4,
+    category: "UI / UX Design",
+    description:
+      "Interface wireframes, interactive prototypes, and component layouts.",
+    color: "text-pink-600 dark:text-pink-300",
+    duration: 3.7,
   },
   {
     id: 12,
     Icon: FaGitAlt,
     label: "Git",
-    color: "text-red-500 dark:text-red-400",
-    duration: 4,
+    category: "Version Control",
+    description:
+      "Branch workflows, commit history review, and release tagging.",
+    color: "text-red-600 dark:text-red-400",
+    duration: 3.4,
   },
 ];
 

@@ -10,6 +10,7 @@
 # ai agent skills
 .opencode/skills/
 .gemini/skills/
+DESIGN.md
 
 # testing
 /coverage
@@ -31,6 +32,7 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
+.env
 .env*.local
 
 # vercel

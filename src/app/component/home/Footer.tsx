@@ -1,32 +1,29 @@
-import Image from "next/image"
-// import FooterBg2 from "../../assets/FooterBg2.png"
-import Contact from "../../public/Contact"
-import LightBg from "../../assets/background/light-theme-footer2.webp"
-import DarkBg from "../../assets/background/dark-theme-footer.webp"
+import Image from "next/image";
+import Contact from "../../public/Contact";
+import LightBg from "../../assets/background/light-theme-footer2.webp";
+import DarkBg from "../../assets/background/dark-theme-footer.webp";
 
 export default function Component() {
   return (
-    <div rel="preload" className="relative w-full h-5/6 pt-80 bg-cover overflow-hidden items-stretch bg-custom-blue dark:bg-slate-800">
-      <Image 
+    <div className="relative h-5/6 w-full items-stretch overflow-hidden bg-custom-blue bg-cover pt-80 dark:bg-slate-800">
+      <Image
         src={DarkBg}
         alt="Background Footer Dark Theme"
         fill
-        sizes="(max-width: 768px) 100vw, (max-width: 1920px) 50vw, 33vw"
+        sizes="100vw"
         loading="lazy"
-        className="object-cover w-full h-full hidden dark:block"
-        rel="preload"
+        className="hidden h-full w-full object-cover dark:block"
       />
-      <Image 
+      <Image
         src={LightBg}
         alt="Background Footer Light Theme"
         fill
-        sizes="(max-width: 768px) 100vw, (max-width: 1920px) 50vw, 33vw"
-        className="object-cover w-full h-full block dark:hidden"
+        sizes="100vw"
+        loading="lazy"
         placeholder="blur"
-        priority
-        rel="preload"
+        className="block h-full w-full object-cover dark:hidden"
       />
       <Contact />
     </div>
-  )
+  );
 }

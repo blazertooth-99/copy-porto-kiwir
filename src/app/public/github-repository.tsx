@@ -13,6 +13,7 @@ import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getLanguageColor } from "../utils/languageColors";
+import { PRELOADER_DOM_ID, PRELOADER_EXIT_EVENT } from "../loading";
 import {
   BUTTON_GHOST,
   BUTTON_PRIMARY,
@@ -94,7 +95,25 @@ export default function GithubRepository() {
   };
 
   useEffect(() => {
-    fetchRepositories();
+    if (!document.getElementById(PRELOADER_DOM_ID)) {
+      fetchRepositories();
+      return;
+    }
+
+    let fetched = false;
+    const triggerFetch = () => {
+      if (fetched) return;
+      fetched = true;
+      fetchRepositories();
+    };
+
+    window.addEventListener(PRELOADER_EXIT_EVENT, triggerFetch, { once: true });
+    const fallbackId = window.setTimeout(triggerFetch, 4500);
+
+    return () => {
+      window.removeEventListener(PRELOADER_EXIT_EVENT, triggerFetch);
+      window.clearTimeout(fallbackId);
+    };
   }, []);
 
   useEffect(() => {

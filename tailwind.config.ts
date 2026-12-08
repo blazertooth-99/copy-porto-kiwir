@@ -10,6 +10,9 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        pixel: ["var(--font-pixel)", "monospace"],
+      },
       // 3xl is FHD (1920) and 4xl is 2K (2560); the cards use them to gain a
       // fourth column instead of stretching, so card width stays constant.
       screens: {

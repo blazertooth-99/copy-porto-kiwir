@@ -100,6 +100,159 @@
   body {
     @apply bg-background text-foreground;
   }
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+@keyframes hand-wave {
+  0% {
+    transform: rotate3d(0, 0, 1, 0deg);
+  }
+  100% {
+    transform: rotate3d(0, 0, 1, 20deg);
+  }
+}
+
+.hand-wave-glyph {
+  transform-origin: bottom right;
+  animation: hand-wave 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) infinite alternate;
+}
+
+.hand-wave-glyph[data-active="false"] {
+  animation-play-state: paused;
+}
+
+@keyframes tech-card-float {
+  0%,
+  100% {
+    transform: translate3d(0, -6px, 0);
+  }
+  50% {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+.tech-float-item {
+  animation: tech-card-float var(--float-duration, 3s) ease-in-out infinite;
+  animation-delay: var(--float-delay, 0s);
+}
+
+.tech-float-item[data-paused="true"],
+.tech-float-item:hover,
+.tech-float-item:focus-within {
+  animation-play-state: paused;
+}
+
+@keyframes ui-tooltip-in-top {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-tooltip-in-bottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-tooltip-in-left {
+  from {
+    opacity: 0;
+    transform: translate3d(8px, 0, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-tooltip-in-right {
+  from {
+    opacity: 0;
+    transform: translate3d(-8px, 0, 0) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes ui-tooltip-out {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.95);
+  }
+}
+
+.ui-tooltip-content {
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  will-change: transform, opacity;
+}
+
+.ui-tooltip-content[data-state="delayed-open"][data-side="top"],
+.ui-tooltip-content[data-state="instant-open"][data-side="top"] {
+  animation: ui-tooltip-in-top 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-tooltip-content[data-state="delayed-open"][data-side="bottom"],
+.ui-tooltip-content[data-state="instant-open"][data-side="bottom"] {
+  animation: ui-tooltip-in-bottom 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-tooltip-content[data-state="delayed-open"][data-side="left"],
+.ui-tooltip-content[data-state="instant-open"][data-side="left"] {
+  animation: ui-tooltip-in-left 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-tooltip-content[data-state="delayed-open"][data-side="right"],
+.ui-tooltip-content[data-state="instant-open"][data-side="right"] {
+  animation: ui-tooltip-in-right 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.ui-tooltip-content[data-state="closed"] {
+  animation: ui-tooltip-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hand-wave-glyph,
+  .tech-float-item {
+    animation: none;
+    transform: none;
+  }
+  .ui-tooltip-content[data-state="delayed-open"],
+  .ui-tooltip-content[data-state="instant-open"],
+  .ui-tooltip-content[data-state="closed"] {
+    animation-duration: 1ms !important;
+  }
 }
 
 /* for smooth scrolling */
