@@ -106,7 +106,7 @@ export default function CardProfileRev() {
             duration: 0.85,
             ease: "back.out(1.25)",
           },
-          "-=0.72"
+          "-=0.72",
         )
         .to(
           content,
@@ -116,7 +116,7 @@ export default function CardProfileRev() {
             duration: 0.85,
             ease: "power2.out",
           },
-          "-=0.62"
+          "-=0.62",
         );
 
       if (!document.getElementById(PRELOADER_DOM_ID)) {
@@ -141,7 +141,7 @@ export default function CardProfileRev() {
         window.clearTimeout(fallbackId);
       };
     },
-    { scope: sectionRef }
+    { scope: sectionRef },
   );
 
   const runCoinFlip = useCallback(
@@ -182,7 +182,7 @@ export default function CardProfileRev() {
             duration: 0.85,
             ease: "power3.inOut",
           },
-          0
+          0,
         )
           .to(
             coin,
@@ -192,7 +192,7 @@ export default function CardProfileRev() {
               duration: 0.42,
               ease: "sine.out",
             },
-            0
+            0,
           )
           .to(
             coin,
@@ -202,13 +202,13 @@ export default function CardProfileRev() {
               duration: 0.43,
               ease: "sine.inOut",
             },
-            0.42
+            0.42,
           );
       });
 
       animate();
     },
-    [contextSafe]
+    [contextSafe],
   );
 
   const handlePointerEnter = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -245,7 +245,7 @@ export default function CardProfileRev() {
   };
 
   const handleAvatarKeyDown = (
-    event: ReactKeyboardEvent<HTMLButtonElement>
+    event: ReactKeyboardEvent<HTMLButtonElement>,
   ) => {
     if (event.key === "Escape" && isFlippedRef.current) {
       clearGuardTimers();
@@ -408,7 +408,7 @@ export default function CardProfileRev() {
 
             <div className="mt-6 grid grid-cols-1 gap-3 px-1 sm:grid-cols-2 sm:gap-4 md:flex md:flex-row md:px-3">
               <a
-                href="/CV_CSatrio.pdf"
+                href="/CV_Christian_Satrio.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
                 className={`${ctaClassName} text-slate-900 dark:border-slate-500`}

@@ -14,12 +14,8 @@ import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { techIcons, type TechIcon } from "../constant";
-import {
-  CARD_BASE,
-  HEADING_ACCENT,
-  SECTION,
-  SECTION_HEADING,
-} from "./section-theme";
+import SplitSectionHeading from "../component/common/SplitSectionHeading";
+import { CARD_BASE, SECTION } from "./section-theme";
 import {
   Tooltip,
   TooltipArrow,
@@ -43,7 +39,6 @@ export default function TechStack() {
   const [isSectionVisible, setIsSectionVisible] = useState(false);
 
   const sectionRef = useRef<HTMLElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const gridRef = useRef<HTMLUListElement>(null);
   const modalScopeRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -113,20 +108,6 @@ export default function TechStack() {
     () => {
       const section = sectionRef.current;
       if (!section || prefersReducedMotion()) return;
-
-      if (headingRef.current) {
-        gsap.from(headingRef.current, {
-          y: 24,
-          autoAlpha: 0,
-          duration: 0.7,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: headingRef.current,
-            start: "top 85%",
-            once: true,
-          },
-        });
-      }
 
       const cards = gsap.utils.toArray<HTMLElement>(
         "[data-tech-card]",
@@ -369,13 +350,12 @@ export default function TechStack() {
       className={SECTION}
     >
       <div className="mx-auto max-w-5xl 3xl:max-w-6xl">
-        <h2
+        <SplitSectionHeading
           id="techstack-heading"
-          ref={headingRef}
-          className={`${SECTION_HEADING} !mb-4 md:!mb-5`}
-        >
-          Tech <span className={HEADING_ACCENT}>Stack</span>
-        </h2>
+          lead="Tech"
+          accent="Stack"
+          className="!mb-4 md:!mb-5"
+        />
 
         <div className="mb-10 flex flex-col items-center justify-center gap-3 sm:mb-14 sm:flex-row sm:gap-4">
           <p className="text-center text-sm text-gray-100/90 sm:text-base">

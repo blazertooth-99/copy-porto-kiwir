@@ -13,15 +13,14 @@ import { gsap } from "gsap";
 import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { getLanguageColor } from "../utils/languageColors";
+import SplitSectionHeading from "../component/common/SplitSectionHeading";
 import { PRELOADER_DOM_ID, PRELOADER_EXIT_EVENT } from "../loading";
 import {
   BUTTON_GHOST,
   BUTTON_PRIMARY,
   CARD_BASE,
   GRID_REPOS,
-  HEADING_ACCENT,
   SECTION,
-  SECTION_HEADING,
 } from "./section-theme";
 
 interface Repository {
@@ -50,8 +49,7 @@ export default function GithubRepository() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const sectionRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const flipStateRef = useRef<ReturnType<typeof Flip.getState> | null>(null);
   const heightFromRef = useRef<number | null>(null);
@@ -125,33 +123,24 @@ export default function GithubRepository() {
     if (prefersReducedMotion()) return;
 
     const ctx = gsap.context(() => {
-      if (headingRef.current) {
-        gsap.from(headingRef.current, {
-          y: 24,
-          autoAlpha: 0,
-          duration: 0.7,
-          ease: "power2.out",
+      gsap.fromTo(
+        "[data-repo-card]",
+        { autoAlpha: 0 },
+        {
+          autoAlpha: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "sine.out",
+          clearProps: "opacity,visibility",
           scrollTrigger: {
-            trigger: headingRef.current,
+            trigger: gridRef.current,
             start: "top 85%",
             once: true,
           },
-        });
-      }
+        }
+      );
 
-      gsap.from("[data-repo-card]", {
-        y: 30,
-        autoAlpha: 0,
-        duration: 0.55,
-        stagger: 0.07,
-        ease: "power2.out",
-        clearProps: "all",
-        scrollTrigger: {
-          trigger: gridRef.current,
-          start: "top 85%",
-          once: true,
-        },
-      });
+      ScrollTrigger.refresh();
     }, sectionRef);
 
     return () => {
@@ -283,16 +272,14 @@ export default function GithubRepository() {
       onEnter: (elements) =>
         gsap.fromTo(
           elements,
-          { autoAlpha: 0, scale: 0.94, y: 16 },
+          { autoAlpha: 0 },
           {
             autoAlpha: 1,
-            scale: 1,
-            y: 0,
             duration: 0.5,
-            ease: "power3.out",
-            stagger: 0.05,
-            delay: 0.06,
-            clearProps: "transform,opacity,visibility",
+            ease: "sine.out",
+            stagger: 0.06,
+            delay: 0.05,
+            clearProps: "opacity,visibility",
           }
         ),
       onComplete: () => {
@@ -393,10 +380,16 @@ export default function GithubRepository() {
   };
 
   return (
-    <div ref={sectionRef} className={SECTION}>
-      <h1 ref={headingRef} className={SECTION_HEADING}>
-        My <span className={HEADING_ACCENT}>GitHub Repository</span>
-      </h1>
+    <section
+      ref={sectionRef}
+      aria-labelledby="github-repo-heading"
+      className={SECTION}
+    >
+      <SplitSectionHeading
+        id="github-repo-heading"
+        lead="My"
+        accent="GitHub Repository"
+      />
 
       {loading ? (
         <div aria-busy="true" className={GRID_REPOS}>
@@ -453,9 +446,9 @@ export default function GithubRepository() {
 
                 <div className="relative z-10 flex h-full flex-col">
                   <div className="flex min-h-[3.25rem] items-start justify-between gap-3">
-                    <h2 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900 dark:text-white sm:text-xl">
+                    <h3 className="line-clamp-2 text-lg font-bold leading-snug text-slate-900 dark:text-white sm:text-xl">
                       {repo.name}
-                    </h2>
+                    </h3>
                     <Github
                       aria-hidden="true"
                       className="mt-0.5 h-5 w-5 shrink-0 text-cyan-700 dark:text-teal-400"
@@ -531,6 +524,6 @@ export default function GithubRepository() {
           </div>
         </>
       )}
-    </div>
+    </section>
   );
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ContactIcon } from "../constant";
 
 const activeContacts = ContactIcon.filter(
-  (item) => Boolean(item.link) && item.link !== "#"
+  (item) => Boolean(item.link) && item.link !== "#",
 );
 
 const Contact = () => {
@@ -30,14 +30,17 @@ const Contact = () => {
               aria-label={`${title} (opens in a new tab)`}
               className="relative flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full bg-cyan-600/70 p-3 text-white transition-transform duration-300 hover:scale-110 hover:bg-cyan-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 dark:bg-white/10 dark:text-teal-400 dark:hover:bg-white/20"
             >
-              <Icon aria-hidden="true" className="text-xl md:text-3xl lg:text-4xl" />
+              <Icon
+                aria-hidden="true"
+                className="text-xl md:text-3xl lg:text-4xl"
+              />
               <span className="sr-only">{title}</span>
             </Link>
           ))}
         </div>
         <div className="flex flex-wrap justify-center gap-4">
           <Link
-            href="/CV_CSatrio.pdf"
+            href="/CV_Christian_Satrio.pdf"
             target="_blank"
             rel="noopener noreferrer"
           >

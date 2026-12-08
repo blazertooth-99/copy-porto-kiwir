@@ -3,17 +3,11 @@
 import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { EXPERIENCE } from "../constant";
-import {
-  CARD_BASE,
-  CARD_HOVER,
-  HEADING_ACCENT,
-  SECTION,
-  SECTION_HEADING,
-} from "./section-theme";
+import SplitSectionHeading from "../component/common/SplitSectionHeading";
+import { CARD_BASE, CARD_HOVER, SECTION } from "./section-theme";
 
 export default function ExperiencePage() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
@@ -52,20 +46,6 @@ export default function ExperiencePage() {
             if (orb) gsap.set(orb, { autoAlpha: 0 });
             gsap.set(items, { autoAlpha: 1, y: 0 });
             return;
-          }
-
-          if (headingRef.current) {
-            gsap.from(headingRef.current, {
-              y: 28,
-              autoAlpha: 0,
-              duration: 0.8,
-              ease: "power2.out",
-              scrollTrigger: {
-                trigger: headingRef.current,
-                start: "top 85%",
-                once: true,
-              },
-            });
           }
 
           // One rail timeline: the accent line fills and the orb follows the
@@ -203,9 +183,7 @@ export default function ExperiencePage() {
       ref={containerRef}
       className={SECTION}
     >
-      <h1 ref={headingRef} className={SECTION_HEADING}>
-        My <span className={HEADING_ACCENT}>Experience</span>
-      </h1>
+      <SplitSectionHeading lead="My" accent="Experience" />
 
       <div className="relative mx-auto max-w-5xl 3xl:max-w-6xl">
         {EXPERIENCE.length === 0 ? (
