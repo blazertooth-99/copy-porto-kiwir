@@ -15,6 +15,10 @@ export const getLanguageColor = (language: string): string => {
     PHP: '#4F5D95',
     HTML: '#e34c26',
     CSS: '#563d7c',
+    Svelte: '#ff3e00',
+    Shell: '#89e051',
+    Dart: '#00B4AB',
+    Vue: '#41b883',
   };
 
   return colors[language] || '#808080'; // Default to gray if language not found

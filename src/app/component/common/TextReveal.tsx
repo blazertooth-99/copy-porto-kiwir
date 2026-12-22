@@ -1,169 +1,103 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
+import SplitType from "split-type";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-const COLLAB_WORD = "Collaboration?";
-const COLLAB_CHARS = Array.from(COLLAB_WORD);
-// Light theme (#484b6a): #38bdf8 holds >= 3.94:1 contrast. Dark theme (#1e293b): #2dd4bf holds >= 7.85:1.
-const REVEAL_BLUE = "#38bdf8";
-const REVEAL_TEAL = "#2dd4bf";
+gsap.registerPlugin(ScrollTrigger);
 
 const TextReveal = () => {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [isDark, setIsDark] = useState(false);
+  const content = useRef<HTMLHeadingElement>(null);
+  const textRef = useRef<HTMLSpanElement>(null);
+  const divTriggerRef = useRef<HTMLDivElement>(null);
 
-  // dark-mode-switcher toggles class="dark" directly on <html> without a React context provider.
   useEffect(() => {
-    const root = document.documentElement;
-    const syncTheme = () => {
-      setIsDark(root.classList.contains("dark"));
-    };
+    const contentEl = content.current;
+    const textEl = textRef.current;
+    const scopeEl = divTriggerRef.current;
+    if (!contentEl || !textEl || !scopeEl) return;
 
-    syncTheme();
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
 
-    const observer = new MutationObserver(syncTheme);
-    observer.observe(root, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
+    let splitLines: SplitType | null = null;
+    let splitChars: SplitType | null = null;
 
-    return () => observer.disconnect();
-  }, []);
-
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section) return;
-
-      const revealColor = isDark ? REVEAL_TEAL : REVEAL_BLUE;
-      const mm = gsap.matchMedia();
-
-      mm.add(
-        {
-          reduceMotion: "(prefers-reduced-motion: reduce)",
-          canAnimate: "(prefers-reduced-motion: no-preference)",
-        },
-        (context) => {
-          const reduceMotion = Boolean(context.conditions?.reduceMotion);
-          const lead = section.querySelector<HTMLElement>("[data-lead]");
-          const chars = gsap.utils.toArray<HTMLElement>("[data-char]", section);
-
-          if (reduceMotion) {
-            if (lead) gsap.set(lead, { autoAlpha: 1, y: 0 });
-            gsap.set(chars, { color: revealColor, y: 0 });
-            return;
-          }
-
-          // clamp() keeps start and end inside reachable scroll bounds near the footer.
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: section,
-              start: "clamp(top 82%)",
-              end: "clamp(top 32%)",
-              scrub: 0.35,
-              invalidateOnRefresh: true,
-            },
-          });
-
-          if (lead) {
-            tl.fromTo(
-              lead,
-              { autoAlpha: 0.35, y: 14 },
-              { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out" },
-              0
-            );
-          }
-
-          tl.fromTo(
-            chars,
-            { color: "#ffffff", y: 6 },
-            {
-              color: revealColor,
-              y: 0,
-              duration: 0.45,
-              stagger: 0.06,
-              ease: "none",
-            },
-            0.08
-          );
-
-          ScrollTrigger.refresh();
-        }
-      );
-
-      return () => mm.revert();
-    },
-    { dependencies: [isDark], scope: sectionRef, revertOnUpdate: true }
-  );
-
-  // Upstream sections (GitHub repos, async plugins, fonts) change document height after mount.
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const observedRoot = section.parentElement ?? document.body;
-    let rafId: number | null = null;
-    let lastHeight = observedRoot.getBoundingClientRect().height;
-
-    const scheduleRefresh = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        rafId = null;
-        ScrollTrigger.refresh();
+    const ctx = gsap.context(() => {
+      splitLines = new SplitType(contentEl, {
+        types: "lines",
+        tagName: "span",
       });
-    };
 
-    const observer = new ResizeObserver((entries) => {
-      const nextHeight =
-        entries[0]?.contentRect.height ??
-        observedRoot.getBoundingClientRect().height;
-      if (Math.abs(nextHeight - lastHeight) > 1) {
-        lastHeight = nextHeight;
-        scheduleRefresh();
-      }
-    });
+      gsap.from(contentEl.querySelectorAll("span"), {
+        opacity: 0.3,
+        duration: 0.2,
+        ease: "power1.inOut",
+        stagger: 0.5,
+        scrollTrigger: {
+          trigger: contentEl,
+          start: "top 80%",
+          end: "bottom center",
+          scrub: 0.5,
+        },
+      });
 
-    observer.observe(observedRoot);
-    document.fonts?.ready.then(scheduleRefresh);
+      splitChars = new SplitType(textEl, {
+        types: "chars",
+        tagName: "span",
+      });
+
+      gsap
+        .timeline({
+          duration: 1,
+          scrollTrigger: {
+            trigger: textEl,
+            start: "top 60%",
+            end: "center center",
+            scrub: 0.2,
+          },
+        })
+        .set(
+          splitChars.chars,
+          {
+            color: "#0891B2",
+            stagger: 2,
+          },
+          0.1
+        );
+    }, scopeEl);
 
     return () => {
-      observer.disconnect();
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      ctx.revert();
+      splitLines?.revert();
+      splitChars?.revert();
     };
   }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      aria-label="Collaboration callout"
-      className="flex min-h-[260px] w-full items-center justify-center overflow-x-clip bg-custom-blue px-4 py-20 dark:bg-slate-800 sm:min-h-[320px] sm:px-6 md:min-h-[400px] md:py-28 lg:min-h-[460px] lg:px-8"
-    >
-      <h2 className="flex flex-col items-center justify-center gap-2 text-center text-3xl font-semibold leading-tight sm:text-4xl md:flex-row md:gap-4 md:text-5xl lg:text-6xl">
-        <span data-lead className="text-gray-100">
-          Interested in
-        </span>
-        <span
-          aria-label={COLLAB_WORD}
-          className="inline-flex flex-nowrap font-bold text-white"
+    <div className="h-[300px] md:h-[400px] lg:h-[500px] w-full">
+      <div className="flex h-full bg-custom-blue dark:bg-slate-800 w-full items-center justify-center p-6 sm:p-16 md:p-24">
+        <div
+          ref={divTriggerRef}
+          className="flex flex-col items-center md:flex-row"
         >
-          {COLLAB_CHARS.map((char, index) => (
-            <span
-              key={index}
-              data-char
-              aria-hidden="true"
-              className="inline-block"
-            >
-              {char}
-            </span>
-          ))}
-        </span>
-      </h2>
-    </section>
+          <h1
+            ref={content}
+            className="content text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-100 text-center md:mr-4 whitespace-nowrap"
+          >
+            Interested in
+          </h1>
+          <span
+            ref={textRef}
+            className="text-3xl sm:text-4xl md:text-5xl text-white font-bold whitespace-nowrap"
+          >
+            Collaboration?
+          </span>
+        </div>
+      </div>
+    </div>
   );
 };
 

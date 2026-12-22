@@ -5,6 +5,11 @@ import ProjectKoperasi from "../app/assets/project/Projectkoperasi.png"
 import ProjectMyKitchen from "../app/assets/project/Projectmykitchen.png"
 import ProjectNeukod from "../app/assets/project/projectneukod.png"
 import ProjectDigidaw from "../app/assets/project/ProjectDigidaw.png"
+import ProjectFrameRelay from "../app/assets/project/ProjectFrameRelay.png"
+import ProjectCutFlow from "../app/assets/project/ProjectCutFlow.jpg"
+import ProjectMoneyGone from "../app/assets/project/ProjectMoneyGone.png"
+import ProjectLutAgentSkill from "../app/assets/project/ProjectLutAgentSkill.jpg"
+import ProjectLanceaConverter from "../app/assets/project/ProjectLanceaConverter.png"
 
 import { IconType } from "react-icons";
 import { DiPhp } from "react-icons/di";
@@ -103,52 +108,153 @@ export type ProjectList = {
   altImg: string;
   projectLink: string;
   projectSubtitle: string;
+  imageFit?: "cover" | "contain";
 };
 
 export const projectList: ProjectList[] = [
   {
     id: 1,
-    projectTitle: "Babel Leathercraft Catalogue",
-    projectImg: ProjectBabel,
-    altImg: "Babel Logo",
-    projectLink: "https://github.com/blazertooth-99/angular-babel-product-catalogue",
-    projectSubtitle: "Leather craft product catalog website from babel brand using Angular 7.",
+    projectTitle: "FrameRelay",
+    projectImg: ProjectFrameRelay,
+    altImg: "FrameRelay Android camera tethering preview",
+    projectLink: "https://github.com/blazertooth-99/frame-relay",
+    projectSubtitle:
+      "Android USB-C OTG camera tethering app with 3-slot FIFO Google Drive delivery, offline QR external display, and non-destructive Quick Edit for event and studio photographers.",
+    imageFit: "cover",
   },
   {
     id: 2,
-    projectTitle: "Web & Android App Koperasi",
-    projectImg: ProjectKoperasi,
-    altImg: "Koperasi Logo",
-    projectLink: "https://github.com/blazertooth-99/PHP-Aplikasi-koperasi",
-    projectSubtitle: "Website & android application for selling credit, electricity tokens, groceries and online loan applications using PHP code igniter & Android native.",
+    projectTitle: "CutFlow Studio",
+    projectImg: ProjectCutFlow,
+    altImg: "CutFlow Studio inside DaVinci Resolve 21 Studio",
+    projectLink: "https://github.com/blazertooth-99/CutFlow-plugin-davinci-resolve",
+    projectSubtitle:
+      "Color grading console, reference color matcher (Copy Preset), and native Python API workflow automator for DaVinci Resolve 21 Studio with 244 built-in LUTs.",
+    imageFit: "cover",
   },
   {
     id: 3,
-    projectTitle: "My Kitchen Design",
-    projectImg: ProjectMyKitchen,
-    altImg: "My Kitchen Logo",
-    projectLink: "https://www.figma.com/proto/58fGb202in1aAPbIEqaKPY/Untitled?t=McedLYR26235VIee-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&node-id=2-2&starting-point-node-id=2%3A2",
+    projectTitle: "MoneyGone (MonGone)",
+    projectImg: ProjectMoneyGone,
+    altImg: "MoneyGone personal finance tracker logo",
+    projectLink: "https://github.com/blazertooth-99/money-gone",
     projectSubtitle:
-      "My Kitchen Design UI/UX design using figma for the My Kitchen application, the use of the application as a guide to how to cook and there are many catalog recipes available",
+      "Local-first Android personal finance tracker built with Expo and TypeScript: zero backend, zero subscription, and full on-device data ownership.",
+    imageFit: "contain",
   },
   {
     id: 4,
+    projectTitle: "LUT Agent Skill & Presets",
+    projectImg: ProjectLutAgentSkill,
+    altImg: "LUT Agent Skill Rec.709 color grading preview",
+    projectLink: "https://github.com/blazertooth-99/LUT-agent-skill",
+    projectSubtitle:
+      "AI agent skill for creating and converting 3D .cube LUTs to Lightroom Mobile .xmp presets, bundled with 244 ready-to-use Rec.709 looks across 36 categories.",
+    imageFit: "cover",
+  },
+  {
+    id: 5,
+    projectTitle: "Lancea Converter",
+    projectImg: ProjectLanceaConverter,
+    altImg: "Lancea Converter desktop workspace preview",
+    projectLink: "https://github.com/blazertooth-99/lancea-converter-app",
+    projectSubtitle:
+      "Offline desktop converter built with Tauri v2, Rust, and Svelte 5 for batch media, RAW photography, GPU video, offline ONNX AI studio, PDF editing, and OCR.",
+    imageFit: "cover",
+  },
+  {
+    id: 6,
     projectTitle: "Neukod Edu",
     projectImg: ProjectNeukod,
     altImg: "Neukod Logo",
     projectLink: "https://neukod-frontend-website-git-dev-lanceas-projects.vercel.app",
     projectSubtitle:
       "The Neukod website is still under development. Neukod is a learning website for youth and adults, with classes in technology and coding.",
+    imageFit: "contain",
   },
   {
-    id: 5,
+    id: 7,
     projectTitle: "Digidaw Website",
     projectImg: ProjectDigidaw,
     altImg: "Digidaw Logo",
     projectLink: "https://digidaw-cyan.vercel.app/",
-    projectSubtitle:"The Digidaw website is still under development. It is a fashion-themed website for clothing product catalogs.",
+    projectSubtitle:
+      "The Digidaw website is still under development. It is a fashion-themed website for clothing product catalogs.",
+    imageFit: "contain",
+  },
+  {
+    id: 8,
+    projectTitle: "My Kitchen Design",
+    projectImg: ProjectMyKitchen,
+    altImg: "My Kitchen Logo",
+    projectLink: "https://www.figma.com/proto/58fGb202in1aAPbIEqaKPY/Untitled?t=McedLYR26235VIee-1&scaling=scale-down&content-scaling=fixed&page-id=0%3A1&node-id=2-2&starting-point-node-id=2%3A2",
+    projectSubtitle:
+      "My Kitchen Design UI/UX design using figma for the My Kitchen application, the use of the application as a guide to how to cook and there are many catalog recipes available",
+    imageFit: "contain",
+  },
+  {
+    id: 9,
+    projectTitle: "Web & Android App Koperasi",
+    projectImg: ProjectKoperasi,
+    altImg: "Koperasi Logo",
+    projectLink: "https://github.com/blazertooth-99/PHP-Aplikasi-koperasi",
+    projectSubtitle:
+      "Website & android application for selling credit, electricity tokens, groceries and online loan applications using PHP code igniter & Android native.",
+    imageFit: "contain",
+  },
+  {
+    id: 10,
+    projectTitle: "Babel Leathercraft Catalogue",
+    projectImg: ProjectBabel,
+    altImg: "Babel Logo",
+    projectLink: "https://github.com/blazertooth-99/angular-babel-product-catalogue",
+    projectSubtitle: "Leather craft product catalog website from babel brand using Angular 7.",
+    imageFit: "contain",
   },
 ];
+
+export const REPO_DESCRIPTION_FALLBACKS: Record<string, string> = {
+  "CutFlow-plugin-davinci-resolve":
+    "Color grading console, reference color matcher, and native Python workflow automator for DaVinci Resolve 21 Studio.",
+  "money-gone":
+    "Local-first Android personal finance tracker built with Expo and TypeScript with full on-device data ownership.",
+  "frame-relay":
+    "Android USB-C OTG camera tethering app with FIFO Google Drive delivery, offline QR display, and Quick Edit.",
+  "lancea-converter-app":
+    "Offline desktop media, RAW photo, GPU video, ONNX AI, PDF, and OCR converter built with Tauri v2, Rust, and Svelte 5.",
+  "LUT-agent-skill":
+    "Agent skill for generating 3D .cube LUTs and Lightroom Mobile .xmp presets, bundled with 244 Rec.709 looks.",
+  "koperasi-indora":
+    "Cooperative management web application built with CodeIgniter for member transactions and administration.",
+  "copy-porto-kiwir":
+    "Personal developer portfolio built with Next.js, Tailwind CSS, and GSAP scroll animations.",
+  "fishing-social-media":
+    "Social media web application prototype for fishing enthusiasts to share catches and spots.",
+  "rms-app-frontend":
+    "Frontend web interface for a Resource Management System application.",
+  "fishing-web":
+    "Next.js and TypeScript web application built for a fishing community platform.",
+  "neukod-backend":
+    "Backend service powering the Neukod Edu technology and coding learning platform.",
+  "nextjs-15-tutorial":
+    "Hands-on Next.js 15 and TypeScript exploration project covering App Router patterns.",
+  "kiwir-company":
+    "Company profile and portfolio web application built with Next.js and Tailwind CSS.",
+  "PHP-Aplikasi-koperasi":
+    "Web and Android cooperative system for credit sales, electricity tokens, groceries, and online loans.",
+  "aplikasi-jasa":
+    "Desktop service management application written in C#.",
+  "pemesanan-tiket-C-":
+    "Ticket booking desktop application built with C#.",
+  "Aplikasi-Sederhana-MenghitungJarak":
+    "Simple C# desktop utility for calculating distances between coordinates.",
+  "angular-babel-product-catalogue":
+    "Product catalog web application for Babel Leathercraft built with Angular.",
+  "employee-API-java":
+    "RESTful employee management backend API built with Java.",
+  "dog-breed":
+    "Java application for browsing and classifying dog breeds.",
+};
 
 //TECH STACK PAGE DATA
 export interface TechIcon {
