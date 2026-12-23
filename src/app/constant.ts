@@ -10,6 +10,7 @@ import ProjectCutFlow from "../app/assets/project/ProjectCutFlow.jpg"
 import ProjectMoneyGone from "../app/assets/project/ProjectMoneyGone.png"
 import ProjectLutAgentSkill from "../app/assets/project/ProjectLutAgentSkill.jpg"
 import ProjectLanceaConverter from "../app/assets/project/ProjectLanceaConverter.png"
+import ProjectFishman from "../app/assets/project/ProjectFishman.png"
 
 import { IconType } from "react-icons";
 import { DiPhp } from "react-icons/di";
@@ -164,6 +165,16 @@ export const projectList: ProjectList[] = [
   },
   {
     id: 6,
+    projectTitle: "Fishman Social Media",
+    projectImg: ProjectFishman,
+    altImg: "Fishman fishing social media communities hub preview",
+    projectLink: "https://github.com/blazertooth-99/fishing-social-media",
+    projectSubtitle:
+      "Social web application for anglers to log catches, find fishing spots and commercial venues, and join regional communities using Next.js, TypeScript, and Tailwind CSS.",
+    imageFit: "cover",
+  },
+  {
+    id: 7,
     projectTitle: "Neukod Edu",
     projectImg: ProjectNeukod,
     altImg: "Neukod Logo",
@@ -173,7 +184,7 @@ export const projectList: ProjectList[] = [
     imageFit: "contain",
   },
   {
-    id: 7,
+    id: 8,
     projectTitle: "Digidaw Website",
     projectImg: ProjectDigidaw,
     altImg: "Digidaw Logo",
@@ -183,7 +194,7 @@ export const projectList: ProjectList[] = [
     imageFit: "contain",
   },
   {
-    id: 8,
+    id: 9,
     projectTitle: "My Kitchen Design",
     projectImg: ProjectMyKitchen,
     altImg: "My Kitchen Logo",
@@ -193,7 +204,7 @@ export const projectList: ProjectList[] = [
     imageFit: "contain",
   },
   {
-    id: 9,
+    id: 10,
     projectTitle: "Web & Android App Koperasi",
     projectImg: ProjectKoperasi,
     altImg: "Koperasi Logo",
@@ -203,7 +214,7 @@ export const projectList: ProjectList[] = [
     imageFit: "contain",
   },
   {
-    id: 10,
+    id: 11,
     projectTitle: "Babel Leathercraft Catalogue",
     projectImg: ProjectBabel,
     altImg: "Babel Logo",
